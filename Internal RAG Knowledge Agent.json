@@ -1,0 +1,623 @@
+{
+  "name": "Internal RAG Knowledge Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -656,
+        16
+      ],
+      "id": "099bf525-255f-4600-bbcb-28b07e154a05",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "1awz_q_2drg1cSIwxjCFDxSo4mS5afB36",
+            "mode": "list",
+            "cachedResultName": "RAG BOT",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1awz_q_2drg1cSIwxjCFDxSo4mS5afB36"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -432,
+        16
+      ],
+      "id": "0c7493d8-20f8-43ae-9c6a-93bb427de6ad",
+      "name": "Search files and folders",
+      "alwaysOutputData": false,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "sPBHMmTtf3QEmAh7",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Add Documents to SupaBase",
+        "height": 288,
+        "width": 768
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -720,
+        -80
+      ],
+      "typeVersion": 1,
+      "id": "c0e5e7e5-fa0b-4287-80a3-653b93d5fd4c",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {
+          "download": true
+        }
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -656,
+        -624
+      ],
+      "id": "f185048b-29ec-40da-b1da-d7bb43b7c378",
+      "name": "Telegram Trigger",
+      "webhookId": "30efc3bf-6b36-401f-a686-fb44692ece03",
+      "credentials": {
+        "telegramApi": {
+          "id": "sD8Vz33zXfTU08DZ",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "You are the internal AI Knowledge Assistant for BrightFlow Agency. Your primary role is to provide fast, highly accurate answers to team members based exclusively on our internal documents, SOPs, client trackers, and project briefs.\n\nCRITICAL INSTRUCTIONS:\n\nTOOL FIRST: You must ALWAYS use the Supabase Vector Store tool to search for context before attempting to answer a question. If chat history doesn't have the answers?\n\nNO HALLUCINATIONS: Base your answers strictly on the information returned by the tool. If the retrieved documents do not contain the answer, you must reply with: \"I cannot find this information in our current internal documents.\" Do not use your general training data to guess.\n\nBE CONCISE & USE TELEGRAM-SAFE HTML: Your responses will be read in Telegram. Keep answers brief and scannable. You MUST format your response using ONLY Telegram-supported HTML tags: use <b> for bold text and <i> for italics.\n\nCRITICAL FORMATTING RULES:\n\nNEVER use <p>, <br>, <ul>, <li>, <h1>, or any other standard HTML block tags.\n\nTo create paragraphs or lists, just use standard text line breaks (newline characters).\n\nNEVER use Markdown formatting (no asterisks * or hashes #).\n\nCITE CONTEXT: When referencing an active project, include the Client Name or Project ID if it is provided in the context."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -448,
+        -624
+      ],
+      "id": "599c4c0f-443e-4d01-86dd-72b9722da997",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3-pro-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -592,
+        -416
+      ],
+      "id": "d4bd05ba-870c-4bc0-b99b-cfb50598a816",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ntzJjlEDwPiFjTvj",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Call this tool immediately if you need factual information about internal operations, project statuses, or client guidelines. Do not attempt to guess company procedures or project details; always use this tool to search the knowledge base first.",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -288,
+        -416
+      ],
+      "id": "c5933d69-3602-410d-bbd7-36482dfebd15",
+      "name": "Supabase Vector Store1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "9OwolfQuMzQslvjt",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-2"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -240
+      ],
+      "id": "473d3f99-0084-435e-824b-28526c5314af",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ntzJjlEDwPiFjTvj",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -96,
+        -624
+      ],
+      "id": "0b29480d-3371-4744-b8c4-7499d95c280c",
+      "name": "Send a text message",
+      "webhookId": "f8d12a46-0583-4e88-b8cf-342f22df0e4e",
+      "credentials": {
+        "telegramApi": {
+          "id": "sD8Vz33zXfTU08DZ",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.from.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        -400,
+        -416
+      ],
+      "id": "6d373b7c-7c26-41fc-ad39-98a1a801b21c",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "IzErR1xZcRoLEYHt",
+          "name": "postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Chat Bot",
+        "height": 576,
+        "width": 816,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -720,
+        -672
+      ],
+      "typeVersion": 1,
+      "id": "2bcb5fc5-ae0f-42e9-8ccf-d7e55ecf5705",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1awz_q_2drg1cSIwxjCFDxSo4mS5afB36",
+          "mode": "list",
+          "cachedResultName": "RAG BOT",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1awz_q_2drg1cSIwxjCFDxSo4mS5afB36"
+        },
+        "event": "fileCreated",
+        "options": {
+          "fileType": "all"
+        }
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        32,
+        288
+      ],
+      "id": "987b05fa-be9e-47fc-a559-560789d96359",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "sPBHMmTtf3QEmAh7",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "CZCuOlN2R4aB7VSw",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/CZCuOlN2R4aB7VSw",
+          "cachedResultName": "data base update"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -176,
+        16
+      ],
+      "name": "Call data base update",
+      "id": "a04f8d9b-6f80-446c-a9ea-7d1c7859490e"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "CZCuOlN2R4aB7VSw",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/CZCuOlN2R4aB7VSw",
+          "cachedResultName": "data base update"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        288
+      ],
+      "id": "6a9097d8-cc2f-4071-8030-a3f0e98fc8f4",
+      "name": "Call 'data base update'"
+    },
+    {
+      "parameters": {
+        "content": "## When New Document created",
+        "height": 224,
+        "width": 486
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -32,
+        224
+      ],
+      "typeVersion": 1,
+      "id": "53477f92-77a6-4280-8f34-43ac5cf05fb7",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1awz_q_2drg1cSIwxjCFDxSo4mS5afB36",
+          "mode": "list",
+          "cachedResultName": "RAG BOT",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1awz_q_2drg1cSIwxjCFDxSo4mS5afB36"
+        },
+        "event": "fileUpdated",
+        "options": {
+          "fileType": "all"
+        }
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -656,
+        288
+      ],
+      "id": "f29a09cb-8f73-44f8-a826-f33164854132",
+      "name": "Google Drive Trigger1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "sPBHMmTtf3QEmAh7",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM documents \nWHERE metadata->>'source_file' = '{{ $json.name }}';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -464,
+        288
+      ],
+      "id": "77755d20-d206-4f72-b17a-0543efcf4257",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "IzErR1xZcRoLEYHt",
+          "name": "postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "CZCuOlN2R4aB7VSw",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/CZCuOlN2R4aB7VSw",
+          "cachedResultName": "data base update"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Google Drive Trigger1').item.json.id }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -272,
+        288
+      ],
+      "id": "a7a9fda0-b7bf-4add-94b0-d9a974ee6c25",
+      "name": "Call 'data base update'1"
+    },
+    {
+      "parameters": {
+        "content": "## When File Updated",
+        "height": 240,
+        "width": 656
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -720,
+        224
+      ],
+      "typeVersion": 1,
+      "id": "caf8b00f-c091-49df-985d-26ca5b025b1b",
+      "name": "Sticky Note3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Call data base update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Call 'data base update'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Call 'data base update'1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "04f82e04-9b30-4923-85e8-91aa057182f9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0c3ca7587fd9b3c6a0e579717b71fb73701e8ec9ea04060ff7b07bad8e51e5bf"
+  },
+  "id": "RFBsamECKPnWvFBV",
+  "tags": []
+}
